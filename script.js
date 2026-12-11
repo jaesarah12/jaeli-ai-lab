@@ -1,3 +1,12 @@
+// ===========================================================
+// Coachly - script.js
+// JavaScript = the part that DOES things: handles taps, saves data, and
+// builds the screens. A "function" is a named block of reusable instructions.
+// "localStorage" is a small storage box in the visitor's browser that keeps
+// data even after the page is closed. "JSON" is a text format for saving objects.
+// This whole file is wrapped in (function(){ ... })() so its names stay private.
+// Comment syntax in JavaScript looks like this.
+// ===========================================================
 (function(){
 "use strict";
 
@@ -12,11 +21,13 @@ const LIB = {
 const TYPES = Object.keys(LIB);
 const SPLIT = {1:"Upper Push",2:"Lower Push",3:"Upper Pull",4:"Lower Pull",5:"Core & More"}; // by getDay()
 const REST_SECONDS = 90;
+// KEY is the name under which all your data is stored in localStorage.
 const KEY = "coachly.v1";
 const LEVELS = ["Walk-On","Starter","Varsity","Captain","All-Conference","All-American","Legend"];
 const XP_PER_LEVEL = 1000;
 
 /* ---------- Small helpers ---------- */
+// Helper that builds an HTML element (a tag) in JavaScript, with its attributes and contents.
 function h(tag, attrs, ...kids){
   const el = document.createElement(tag);
   if (attrs) for (const k in attrs){
@@ -30,6 +41,7 @@ function h(tag, attrs, ...kids){
   return el;
 }
 const svgNS = "http://www.w3.org/2000/svg";
+// Same idea as h(), but for SVG elements (used for the step ring and charts).
 function s(tag, attrs, ...kids){ const el = document.createElementNS(svgNS, tag); for (const k in attrs||{}) el.setAttribute(k, attrs[k]); for (const c of kids) el.append(c instanceof Node ? c : document.createTextNode(String(c))); return el; }
 const pad = n => String(n).padStart(2,"0");
 const dkey = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -44,6 +56,7 @@ const uid = () => Math.random().toString(36).slice(2,10);
 const libEntry = name => { for (const t of TYPES) for (const e of LIB[t]) if (e[0] === name) return e; return null; };
 
 /* ---------- State ---------- */
+// Creates fake example data so a brand-new user can see how the app looks before adding real workouts.
 function sampleState(){
   const today = new Date(); today.setHours(0,0,0,0);
   const workouts = [];
@@ -67,11 +80,14 @@ function sampleState(){
   steps[dkey(today)] = 6420;
   return { workouts, steps, active: null, sample: true };
 }
+// Reads your saved data back out of localStorage (the browser's storage) when the app opens.
 function load(){
   try { const raw = localStorage.getItem(KEY); if (raw){ const st = JSON.parse(raw); if (st && Array.isArray(st.workouts) && st.steps) return st; } } catch(e){}
   return sampleState();
 }
+// Saves all your data into localStorage so it is still there after you refresh or close the app.
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+// S is the single object holding ALL app data (your "state"). Everything reads and writes to S.
 let S = load();
 let view = "today";
 let restEnd = 0, restTotal = REST_SECONDS, restTick = null;
@@ -79,7 +95,9 @@ let armed = null; // id of a two-step destructive button that is waiting for its
 let formMsg = "";
 
 /* ---------- Derived numbers ---------- */
+// Returns your workouts sorted by date (oldest to newest).
 function sorted(){ return S.workouts.slice().sort((a,b)=> a.date < b.date ? -1 : a.date > b.date ? 1 : 0); }
+// Crunches your data into useful numbers: personal bests, PRs, total volume, and XP.
 function analyze(){
   const best = {}, prs = [], prByWorkout = {};
   let volume = 0, sets = 0;
@@ -96,6 +114,7 @@ function analyze(){
   const xp = sets*10 + S.workouts.length*50 + prs.length*25 + tenK*20;
   return { best, prs, prByWorkout, volume, sets, tenK, xp };
 }
+// Counts how many days in a row you have worked out (weekends do not break it).
 function streak(){
   const done = new Set(S.workouts.map(w=>w.date));
   let d = new Date(); d.setHours(0,0,0,0);
@@ -109,12 +128,15 @@ function streak(){
   }
   return n;
 }
+// Figures out the Monday that starts the week a date belongs to.
 function weekStart(d){ const x = new Date(d); x.setHours(0,0,0,0); const wd = x.getDay(); return addDays(x, wd === 0 ? -6 : 1 - wd); }
+// Looks up how you did an exercise last time, so it can show "last 25 x 10".
 function lastPerf(name){
   const list = sorted();
   for (let i = list.length-1; i >= 0; i--){ const ex = list[i].exercises.find(e=>e.name===name); if (ex) return ex.sets; }
   return null;
 }
+// Turns your XP into a level name (Walk-On, Starter, Varsity...) and progress to the next one.
 function level(xp){ const i = Math.min(LEVELS.length-1, Math.floor(xp / XP_PER_LEVEL)); return { name: LEVELS[i], idx: i, pct: i === LEVELS.length-1 ? 100 : (xp % XP_PER_LEVEL) / XP_PER_LEVEL * 100, toNext: XP_PER_LEVEL - (xp % XP_PER_LEVEL) }; }
 
 /* ---------- Shell ---------- */
@@ -124,6 +146,7 @@ const ICONS = {
   progress: "M4 19V5M4 19h16M8 15l3-4 3 2 5-6",
   history: "M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4"
 };
+// Builds the four bottom tab buttons and highlights the one you are on.
 function renderTabs(){
   const tabs = document.getElementById("tabs");
   tabs.replaceChildren(...[["today","Today"],["log", S.active ? "Workout •" : "Workout"],["progress","Progress"],["history","History"]].map(([id,label]) => {
@@ -131,6 +154,7 @@ function renderTabs(){
     return h("button",{type:"button","aria-current": view===id ? "page" : null, onclick:()=>go(id)}, svg, label);
   }));
 }
+// Builds the little streak and level pills in the top bar.
 function renderPills(a){
   const lv = level(a.xp);
   document.getElementById("pills").replaceChildren(
@@ -138,7 +162,9 @@ function renderPills(a){
     h("span",{class:"pill lvl",title:a.xp+" XP"}, h("i",{class:"dot"}), lv.name)
   );
 }
+// Switches which screen/tab you are viewing and re-draws the page.
 function go(v){ view = v; armed = null; formMsg = ""; render(); window.scrollTo({top:0}); }
+// The main function that re-draws the whole screen whenever something changes.
 function render(){
   const a = analyze();
   renderPills(a); renderTabs();
@@ -148,12 +174,14 @@ function render(){
   renderRest();
   document.getElementById("exlist").replaceChildren(...TYPES.flatMap(t => LIB[t].map(e => h("option",{value:e[0]}))));
 }
+// Makes a "tap twice to confirm" button so you don't delete things by accident.
 function twoStep(id, label, armedLabel, action, cls){
   const on = armed === id;
   return h("button",{type:"button", class:"btn small warn "+(cls||"")+(on?" armed":""), onclick:()=>{ if (on){ armed = null; action(); } else { armed = id; render(); } }}, on ? armedLabel : label);
 }
 
 /* ---------- Today ---------- */
+// Picks the motivational coach message shown at the top of the Today screen.
 function coachLine(a){
   const now = new Date(), wd = now.getDay(), k = dkey(now);
   if (S.active) return ["You're mid-workout.","Finish strong. Your sets are waiting."];
@@ -167,6 +195,7 @@ function coachLine(a){
   ];
   return lines[now.getDate() % lines.length];
 }
+// Builds the entire "Today" screen (coach message, week strip, plan, steps, stats).
 function viewToday(a){
   const now = new Date(), wd = now.getDay(), k = dkey(now);
   const [line, sub] = coachLine(a);
@@ -231,6 +260,7 @@ function viewToday(a){
     h("p",{class:"muted",style:"font-size:13px;margin-top:6px"}, lv.idx === LEVELS.length-1 ? "Top level reached." : fmt(lv.toNext)+" XP to "+LEVELS[lv.idx+1]+". Every set, PR and 10K day earns XP.")));
   return h("div",{class:"view"}, ...kids);
 }
+// Updates your step count for today, saves it, and celebrates if you hit 10,000.
 function setSteps(v){
   const k = dkey(new Date()), before = S.steps[k] || 0, n = Math.round(clampNum(v,0,100000));
   S.steps[k] = n; save(); render();
@@ -239,10 +269,12 @@ function setSteps(v){
 
 /* ---------- Workout ---------- */
 let chosenType = null;
+// Starts a new workout session of the chosen type and switches to the Workout screen.
 function startWorkout(type){
   S.active = { type, start: Date.now(), exercises: LIB[type].slice(0,4).map(([name,base,reps]) => newExercise(name, base, reps)) };
   save(); ensureTick(); go("log");
 }
+// Sets up one exercise with its sets, pre-filling weights from last time if possible.
 function newExercise(name, base, reps){
   const lp = lastPerf(name);
   const e = libEntry(name);
@@ -250,6 +282,7 @@ function newExercise(name, base, reps){
   const r = lp ? lp[0].r : (reps != null ? reps : e ? e[2] : 10);
   return { name, sets: [0,1,2].map(()=>({ w, r, done:false })) };
 }
+// Builds the "Workout" screen where you log your sets, weights, and reps.
 function viewLog(a){
   if (!S.active){
     const today = SPLIT[new Date().getDay()];
@@ -307,7 +340,9 @@ function viewLog(a){
     h("div",{style:"text-align:center"}, twoStep("discard","Discard workout","Tap again to discard", ()=>{ S.active = null; restEnd = 0; save(); go("today"); }))));
   return h("div",{class:"view"}, ...kids);
 }
+// Returns how long the current workout has been going, as a timer string.
 function elapsed(){ if (!S.active) return "0:00"; const sec = Math.floor((Date.now()-S.active.start)/1000); const m = Math.floor(sec/60); return (m>=60 ? Math.floor(m/60)+":"+pad(m%60) : m)+":"+pad(sec%60); }
+// Saves the finished workout, calculates PRs and XP, and shows the summary pop-up.
 function finishWorkout(){
   const act = S.active;
   const exercises = act.exercises.map(ex => ({ name: ex.name, sets: ex.sets.filter(st=>st.done).map(st=>({w:st.w, r:st.r})) })).filter(ex=>ex.sets.length);
@@ -325,6 +360,7 @@ function finishWorkout(){
   showSummary({ type: w.type, sets, vol, minutes, prs, xp: after.xp - before.xp, levelUp: lvAfter.idx > lvBefore.idx ? lvAfter.name : null });
   confetti(prs.length ? 160 : 90);
 }
+// Shows the "workout complete" pop-up with your sets, weight moved, and any PRs.
 function showSummary(x){
   const close = () => m.remove();
   const m = h("div",{class:"modal",role:"dialog","aria-modal":"true","aria-label":"Workout summary",onclick:e=>{ if (e.target === m) close(); }},
@@ -343,8 +379,11 @@ function showSummary(x){
 }
 
 /* ---------- Rest timer ---------- */
+// Starts the rest timer countdown after you finish a set.
 function startRest(){ restTotal = REST_SECONDS; restEnd = Date.now() + REST_SECONDS*1000; ensureTick(); }
+// Makes sure the once-a-quarter-second timer loop is running.
 function ensureTick(){ if (!restTick) restTick = setInterval(tick, 250); }
+// Runs several times a second to update the workout timer and rest countdown.
 function tick(){
   const el = document.getElementById("elapsed"); if (el) el.textContent = elapsed();
   if (restEnd){
@@ -354,6 +393,7 @@ function tick(){
   }
   if (!restEnd && !S.active){ clearInterval(restTick); restTick = null; }
 }
+// Draws (or hides) the rest-timer bar at the bottom of the screen.
 function renderRest(){
   const slot = document.getElementById("restSlot");
   if (!restEnd){ slot.replaceChildren(); return; }
@@ -365,6 +405,7 @@ function renderRest(){
     h("button",{type:"button",onclick:()=>{ restEnd = 0; renderRest(); }},"Skip"))));
   updateRest(restEnd - Date.now());
 }
+// Updates the rest timer's numbers and progress bar each tick.
 function updateRest(left){
   const t = document.getElementById("restT"), b = document.getElementById("restBar");
   if (!t) return;
@@ -373,6 +414,7 @@ function updateRest(left){
   b.style.width = Math.max(0, Math.min(100, left/(restTotal*1000)*100))+"%";
 }
 let audioCtx = null;
+// Plays a short beep sound when the rest timer finishes.
 function beep(){
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -384,6 +426,7 @@ function beep(){
 
 /* ---------- Progress ---------- */
 let chartEx = null;
+// Builds the "Progress" screen: the strength chart, personal bests, and badges.
 function viewProgress(a){
   const names = Object.keys(a.best).sort();
   const kids = [h("div",null, h("div",{class:"eyebrow"},"Progress"), h("h2",{class:"big"},"Getting stronger"))];
@@ -416,6 +459,7 @@ function viewProgress(a){
     h("div",{class:"badges"}, ...B.map(([ic,name,desc,got]) => h("div",{class:"badge"+(got?" got":"")}, h("span",{class:"ic"}, ic), h("div",null, h("b",null,name), desc))))));
   return h("div",{class:"view"}, ...kids);
 }
+// Draws the line chart showing your top weight for an exercise over time.
 function chart(name){
   const pts = sorted().map(w => { const ex = w.exercises.find(e=>e.name===name); return ex ? { date: w.date, w: Math.max(...ex.sets.map(x=>x.w)) } : null; }).filter(Boolean);
   const W = 340, H = 190, L = 38, R = 14, T = 14, Bm = 26;
@@ -440,6 +484,7 @@ function chart(name){
 }
 
 /* ---------- History ---------- */
+// Builds the "History" screen: an expandable list of all past workouts.
 function viewHistory(a){
   const list = sorted().reverse();
   const kids = [h("div",null, h("div",{class:"eyebrow"},"History"), h("h2",{class:"big"}, list.length+" workout"+(list.length===1?"":"s")))];
@@ -461,6 +506,7 @@ function viewHistory(a){
 }
 
 /* ---------- Confetti ---------- */
+// Draws the falling confetti animation to celebrate goals and PRs.
 function confetti(n){
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.getElementById("confetti"), ctx = c.getContext("2d");

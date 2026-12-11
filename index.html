@@ -1,32 +1,48 @@
+<!-- ===========================================================
+     Coachly - index.html
+     HTML = the structure/skeleton of the page (what elements exist).
+     The real content is built by script.js; the styling is in style.css.
+     Comment syntax in HTML looks like this.
+     =========================================================== -->
+<!-- This tells the browser the page is written in HTML5 (modern HTML). -->
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Makes the site fit phone screens properly (responsive design). -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Coachly</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Loads the fonts from Google so the text looks the way the designer wanted. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap">
+<!-- Links to style.css, the separate file that holds all the styling (colors, spacing, layout). -->
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+<!-- The main container that wraps the whole app and centers it on the screen. -->
 <div class="wrap">
+<!-- The top bar: shows the "Coachly" logo and the streak/level pills. -->
   <header class="top">
     <div class="brand">Coach<span>ly</span></div>
     <div class="pills" id="pills"></div>
   </header>
+<!-- The main area. It is empty here because JavaScript fills it in depending on which tab you are on. -->
   <main id="app" aria-live="polite"></main>
 </div>
 <div id="restSlot"></div>
+<!-- The bottom tab bar (Today, Workout, Progress, History). JavaScript fills in the buttons. -->
 <nav class="tabs" aria-label="Main">
   <div class="in" id="tabs"></div>
 </nav>
 <datalist id="exlist"></datalist>
+<!-- A drawing surface used only for the confetti celebration animation. -->
 <canvas id="confetti" aria-hidden="true"></canvas>
 
+<!-- Links to script.js, the separate file with all the JavaScript that makes the app actually work. -->
 <script src="script.js"></script>
 </body>
 </html>

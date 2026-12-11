@@ -1,4 +1,11 @@
+/* ===========================================================
+   Coachly - style.css
+   CSS = all the styling: colors, fonts, spacing, and layout.
+   It does not DO anything; it only controls how things LOOK.
+   Comment syntax in CSS looks like this.
+   =========================================================== */
 /* Layout: phone-first single column app — sticky header, one view at a time, bottom tab bar; cards only for things you tap */
+/* :root holds "variables" (reusable values like colors) used all through the file. */
 :root{
   --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#E8ECF2; --fg:#0E1B2C; --muted:#5A6A7F; --line:#D8DFE8;
   --accent:#0B3A6E; --accent-2:#2160A8; --accent-soft:#DCE6F3; --on-accent:#FFFFFF;
@@ -7,6 +14,7 @@
   --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   --r:14px;
 }
+/* This block swaps in darker colors automatically when the phone is in dark mode. */
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#09101A; --surface:#111B29; --surface-2:#192637; --fg:#E6ECF4; --muted:#93A2B6; --line:#233246;
   --accent:#86B4EE; --accent-2:#AFCBF2; --accent-soft:#17304E; --on-accent:#07111E;
@@ -16,6 +24,7 @@
   --accent:#86B4EE; --accent-2:#AFCBF2; --accent-soft:#17304E; --on-accent:#07111E;
   --spark:#F0B252; --spark-soft:#3A2A12; --good:#4CC28B; --good-soft:#113224; --danger:#F07A72; color-scheme:dark }
 
+/* The * means "every element". box-sizing makes width/padding math behave predictably. */
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -25,6 +34,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 
+/* Styles the sticky top bar with the logo and pills. */
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px 10px}
 .brand{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.02em;line-height:1;color:var(--accent)}
 .brand span{color:var(--fg)}
@@ -40,11 +50,13 @@ h2.big{font-family:var(--display);font-weight:800;font-size:40px;line-height:.95
 h3{font-size:16px;font-weight:700}
 p{margin:0}
 .muted{color:var(--muted)}
+/* The white rounded boxes used for sections you can tap or read. */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .row{display:flex;align-items:center;gap:10px}
 .between{justify-content:space-between}
 .stack{display:flex;flex-direction:column;gap:10px}
 
+/* The look of buttons: rounded corners, padding, and a little press animation. */
 .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;background:var(--surface-2);transition:transform .12s ease,background .15s}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--accent);color:var(--on-accent)}
@@ -72,6 +84,7 @@ p{margin:0}
 .plan .exlist li:last-child{border-bottom:0}
 
 .stepscard{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+/* The circular progress ring that shows your daily steps. */
 .ring{width:112px;height:112px;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
@@ -81,6 +94,7 @@ p{margin:0}
 .stepinput{display:flex;gap:6px;margin-top:8px}
 .stepinput input{flex:1;min-width:0}
 
+/* The row of three number boxes (streak, this week, PRs). */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
 .stat b{display:block;font-family:var(--display);font-size:30px;font-weight:800;line-height:1}
@@ -117,6 +131,7 @@ input[type=number],input[type=text]{width:100%;padding:10px 10px;border-radius:1
 .rest .track i{display:block;height:100%;background:var(--on-accent)}
 .rest button{background:rgba(255,255,255,.16);border:0;color:inherit;border-radius:8px;padding:6px 8px;font-weight:700;font-size:13px}
 
+/* The fixed bar of tabs pinned to the bottom of the screen. */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 nav.tabs button{border:0;background:none;padding:10px 0 12px;font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -142,6 +157,7 @@ details.hist .body{padding:0 16px 14px;display:flex;flex-direction:column;gap:6p
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--spark-soft);color:var(--fg);margin-left:6px}
 select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);width:100%}
 
+/* The pop-up "workout complete" summary that covers the screen. */
 .modal{position:fixed;inset:0;z-index:20;background:rgba(5,12,22,.55);display:grid;place-items:center;padding:20px}
 .modal .sheet{background:var(--surface);border-radius:18px;padding:22px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:14px;text-align:center}
 .modal .sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
